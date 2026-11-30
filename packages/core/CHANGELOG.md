@@ -1,5 +1,11 @@
 # @aave/core
 
+## 1.2.1
+
+### Patch Changes
+
+- 4d6d201: **fix:** `network-only` queries resolve with the network response instead of a graphcache re-read of the same key, which also aborted the request
+
 ## 1.2.0
 
 ### Minor Changes
