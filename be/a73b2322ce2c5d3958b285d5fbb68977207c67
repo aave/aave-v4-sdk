@@ -1,0 +1,21 @@
+packages/react/src/helpers/cache.ts
+  s_f15779cbad0461::t_2bb970ec68a68f 155
+packages/react/src/helpers/cache.test.ts
+  s_f15779cbad0461::t_af7a3336d41ba1 251-260,263
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "bea73b2322ce2c5d3958b285d5fbb68977207c67",
+  "prompts": {},
+  "sessions": {
+    "s_f15779cbad0461": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8b8388f0-fed8-4ba6-a2aa-7de347d92708",
+        "model": "claude-fable-5-1"
+      },
+      "human_author": "AGMASO <agmguindo@gmail.com>"
+    }
+  }
+}
