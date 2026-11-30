@@ -248,10 +248,19 @@ describe('Given the cache refresh helpers', () => {
   });
 
   describe('When a first action on a spoke opens a position the cached list does not hold yet', () => {
-    it('Then it should still refresh the list, matched on what it asked for', async () => {
-      const { client, refreshed } = fakeClient(page());
+    it('Then it should still refresh the list, matched on the user only', async () => {
+      const { client, refreshed } = fakeClient([
+        ...page(),
+        {
+          label: 'positions:other-chain',
+          document: UserPositionsQuery,
+          variables: { request: { user, filter: { chainIds: [ethereum] } } },
+          data: [],
+        },
+      ]);
       await refreshUserPositions(client, user, spokeInputA);
       expect(refreshed.has('positions')).toBe(true);
+      expect(refreshed.has('positions:other-chain')).toBe(true);
       expect(refreshed.has('positions:other-user')).toBe(false);
     });
   });

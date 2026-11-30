@@ -10,7 +10,6 @@ import {
   HubsQuery,
   isChainIdsVariant,
   isSpokeInputVariant,
-  isTokensVariant,
   isTxHashInputVariant,
   PendingOrdersQuery,
   type RepayRequest,
@@ -153,14 +152,7 @@ export function refreshUserPositions(
     // Matched on the request: a first action on a spoke opens a position the cached list does not hold yet
     client.refreshQueryWhere(
       UserPositionsQuery,
-      (variables) =>
-        variables.request.user === user &&
-        (isChainIdsVariant(variables.request.filter)
-          ? variables.request.filter.chainIds.includes(spoke.chainId)
-          : isTokensVariant(variables.request.filter) &&
-            variables.request.filter.tokens.some(
-              (token) => token.chainId === spoke.chainId,
-            )),
+      (variables) => variables.request.user === user,
     ),
     client.refreshQueryWhere(
       UserPositionQuery,
