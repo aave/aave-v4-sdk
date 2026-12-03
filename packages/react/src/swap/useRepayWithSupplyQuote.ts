@@ -3,7 +3,6 @@ import type { UnexpectedError, ValidationError } from '@aave/core';
 import type {
   AmountTooSmallError,
   InsufficientLiquidityError,
-  SwapQuote,
 } from '@aave/graphql';
 import {
   QuoteAccuracy,
@@ -29,6 +28,7 @@ import {
   type CurrencyQueryOptions,
   DEFAULT_QUERY_OPTIONS,
   extractPositionSwapQuote,
+  type PositionSwapQuote,
 } from './helpers';
 
 function injectRepayWithSupplyQuoteAccuracy(
@@ -64,7 +64,7 @@ export type UseRepayWithSupplyQuoteArgs = Prettify<
  */
 export function useRepayWithSupplyQuote(
   args: UseRepayWithSupplyQuoteArgs & Suspendable,
-): SuspenseResult<SwapQuote>;
+): SuspenseResult<PositionSwapQuote>;
 /**
  * Fetch a quote for a repay with supply operation with the specified parameters.
  *
@@ -85,7 +85,7 @@ export function useRepayWithSupplyQuote(
  */
 export function useRepayWithSupplyQuote(
   args: Pausable<UseRepayWithSupplyQuoteArgs> & Suspendable,
-): PausableSuspenseResult<SwapQuote>;
+): PausableSuspenseResult<PositionSwapQuote>;
 /**
  * Fetch a quote for a repay with supply operation with the specified parameters.
  *
@@ -102,7 +102,7 @@ export function useRepayWithSupplyQuote(
  */
 export function useRepayWithSupplyQuote(
   args: UseRepayWithSupplyQuoteArgs,
-): ReadResult<SwapQuote>;
+): ReadResult<PositionSwapQuote>;
 /**
  * Fetch a quote for a repay with supply operation with the specified parameters.
  *
@@ -122,7 +122,7 @@ export function useRepayWithSupplyQuote(
  */
 export function useRepayWithSupplyQuote(
   args: Pausable<UseRepayWithSupplyQuoteArgs>,
-): PausableReadResult<SwapQuote>;
+): PausableReadResult<PositionSwapQuote>;
 
 export function useRepayWithSupplyQuote({
   suspense = false,
@@ -133,7 +133,7 @@ export function useRepayWithSupplyQuote({
   suspense?: boolean;
   pause?: boolean;
 }): SuspendableResult<
-  SwapQuote,
+  PositionSwapQuote,
   | UnexpectedError
   | ValidationError<InsufficientLiquidityError | AmountTooSmallError>
 > {
@@ -211,7 +211,7 @@ export function useRepayWithSupplyQuoteAction(
   options: Required<CurrencyQueryOptions> = DEFAULT_QUERY_OPTIONS,
 ): UseAsyncTask<
   RepayWithSupplyQuoteRequest,
-  SwapQuote,
+  PositionSwapQuote,
   | UnexpectedError
   | ValidationError<InsufficientLiquidityError | AmountTooSmallError>
 > {

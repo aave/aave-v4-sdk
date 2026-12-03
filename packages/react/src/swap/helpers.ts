@@ -36,19 +36,36 @@ import {
 } from '../helpers';
 import { type UseAsyncTask, useAsyncTask } from '../helpers/tasks';
 
+/** A position swap quote with the approvals the user still has to sign for it. */
+export type PositionSwapQuote = SwapQuote & {
+  approvals: PositionSwapApproval[];
+};
+
+// Selectors run on every render: a fresh object each time would loop any effect that depends on the quote
+const positionSwapQuotes = new WeakMap<
+  PositionSwapByIntentApprovalsRequired,
+  PositionSwapQuote
+>();
+
 export function extractPositionSwapQuote(
   data:
     | PositionSwapByIntentApprovalsRequired
     | InsufficientLiquidityError
     | AmountTooSmallError,
 ): Result<
-  SwapQuote,
+  PositionSwapQuote,
   | ValidationError<InsufficientLiquidityError | AmountTooSmallError>
   | UnexpectedError
 > {
   switch (data.__typename) {
-    case 'PositionSwapByIntentApprovalsRequired':
-      return ok(data.quote);
+    case 'PositionSwapByIntentApprovalsRequired': {
+      let quote = positionSwapQuotes.get(data);
+      if (!quote) {
+        quote = { ...data.quote, approvals: data.approvals };
+        positionSwapQuotes.set(data, quote);
+      }
+      return ok(quote);
+    }
     case 'InsufficientLiquidityError':
     case 'AmountTooSmallError':
       return err(ValidationError.fromGqlNode(data));
