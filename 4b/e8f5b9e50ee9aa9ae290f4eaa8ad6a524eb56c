@@ -1,0 +1,19 @@
+packages/react/src/swap/helpers.ts
+  s_9d3ee9c03fcf21::t_4288cbe9ecef75 44-49,61-68
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "4be8f5b9e50ee9aa9ae290f4eaa8ad6a524eb56c",
+  "prompts": {},
+  "sessions": {
+    "s_9d3ee9c03fcf21": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "faf07ca3-0547-4f5a-ba31-739d44e22667",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "AGMASO <agmguindo@gmail.com>"
+    }
+  }
+}
