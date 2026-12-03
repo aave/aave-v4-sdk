@@ -1,0 +1,31 @@
+packages/react/src/swap/useSupplySwapQuote.ts
+  s_9d3ee9c03fcf21::t_171228f386d179 28,64,85,102,122,133,208
+packages/react/src/swap/index.ts
+  s_9d3ee9c03fcf21::t_171228f386d179 4
+packages/react/src/swap/useRepayWithSupplyQuote.ts
+  s_9d3ee9c03fcf21::t_171228f386d179 31,67,88,105,125,136,214
+packages/react/src/swap/useWithdrawSwapQuote.ts
+  s_9d3ee9c03fcf21::t_171228f386d179 31,67,88,105,125,136,211
+packages/react/src/swap/useBorrowSwapQuote.ts
+  s_9d3ee9c03fcf21::t_171228f386d179 31,67,88,105,125,136,211
+.changeset/position-swap-quote-approvals.md
+  s_9d3ee9c03fcf21::t_f4f6e20fe839c9 1-5
+packages/react/src/swap/helpers.ts
+  s_9d3ee9c03fcf21::t_171228f386d179 39-43,50,56
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "8fcd2a6a1022bc00efe2457b5660fbd9c930ed2d",
+  "prompts": {},
+  "sessions": {
+    "s_9d3ee9c03fcf21": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "faf07ca3-0547-4f5a-ba31-739d44e22667",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "AGMASO <agmguindo@gmail.com>"
+    }
+  }
+}
