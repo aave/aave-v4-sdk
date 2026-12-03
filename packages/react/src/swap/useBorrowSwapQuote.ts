@@ -3,7 +3,6 @@ import type { UnexpectedError, ValidationError } from '@aave/core';
 import type {
   AmountTooSmallError,
   InsufficientLiquidityError,
-  SwapQuote,
 } from '@aave/graphql';
 import {
   BorrowSwapQuoteQuery,
@@ -29,6 +28,7 @@ import {
   type CurrencyQueryOptions,
   DEFAULT_QUERY_OPTIONS,
   extractPositionSwapQuote,
+  type PositionSwapQuote,
 } from './helpers';
 
 function injectBorrowSwapQuoteAccuracy(
@@ -64,7 +64,7 @@ export type UseBorrowSwapQuoteArgs = Prettify<
  */
 export function useBorrowSwapQuote(
   args: UseBorrowSwapQuoteArgs & Suspendable,
-): SuspenseResult<SwapQuote>;
+): SuspenseResult<PositionSwapQuote>;
 /**
  * Fetch a quote for a borrow swap operation with the specified parameters.
  *
@@ -85,7 +85,7 @@ export function useBorrowSwapQuote(
  */
 export function useBorrowSwapQuote(
   args: Pausable<UseBorrowSwapQuoteArgs> & Suspendable,
-): PausableSuspenseResult<SwapQuote>;
+): PausableSuspenseResult<PositionSwapQuote>;
 /**
  * Fetch a quote for a borrow swap operation with the specified parameters.
  *
@@ -102,7 +102,7 @@ export function useBorrowSwapQuote(
  */
 export function useBorrowSwapQuote(
   args: UseBorrowSwapQuoteArgs,
-): ReadResult<SwapQuote>;
+): ReadResult<PositionSwapQuote>;
 /**
  * Fetch a quote for a borrow swap operation with the specified parameters.
  *
@@ -122,7 +122,7 @@ export function useBorrowSwapQuote(
  */
 export function useBorrowSwapQuote(
   args: Pausable<UseBorrowSwapQuoteArgs>,
-): PausableReadResult<SwapQuote>;
+): PausableReadResult<PositionSwapQuote>;
 
 export function useBorrowSwapQuote({
   suspense = false,
@@ -133,7 +133,7 @@ export function useBorrowSwapQuote({
   suspense?: boolean;
   pause?: boolean;
 }): SuspendableResult<
-  SwapQuote,
+  PositionSwapQuote,
   | UnexpectedError
   | ValidationError<InsufficientLiquidityError | AmountTooSmallError>
 > {
@@ -208,7 +208,7 @@ export function useBorrowSwapQuoteAction(
   options: Required<CurrencyQueryOptions> = DEFAULT_QUERY_OPTIONS,
 ): UseAsyncTask<
   BorrowSwapQuoteRequest,
-  SwapQuote,
+  PositionSwapQuote,
   | UnexpectedError
   | ValidationError<InsufficientLiquidityError | AmountTooSmallError>
 > {

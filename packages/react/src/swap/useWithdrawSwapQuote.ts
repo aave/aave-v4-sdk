@@ -3,7 +3,6 @@ import type { UnexpectedError, ValidationError } from '@aave/core';
 import type {
   AmountTooSmallError,
   InsufficientLiquidityError,
-  SwapQuote,
 } from '@aave/graphql';
 import {
   QuoteAccuracy,
@@ -29,6 +28,7 @@ import {
   type CurrencyQueryOptions,
   DEFAULT_QUERY_OPTIONS,
   extractPositionSwapQuote,
+  type PositionSwapQuote,
 } from './helpers';
 
 function injectWithdrawSwapQuoteAccuracy(
@@ -64,7 +64,7 @@ export type UseWithdrawSwapQuoteArgs = Prettify<
  */
 export function useWithdrawSwapQuote(
   args: UseWithdrawSwapQuoteArgs & Suspendable,
-): SuspenseResult<SwapQuote>;
+): SuspenseResult<PositionSwapQuote>;
 /**
  * Fetch a quote for a withdraw swap operation with the specified parameters.
  *
@@ -85,7 +85,7 @@ export function useWithdrawSwapQuote(
  */
 export function useWithdrawSwapQuote(
   args: Pausable<UseWithdrawSwapQuoteArgs> & Suspendable,
-): PausableSuspenseResult<SwapQuote>;
+): PausableSuspenseResult<PositionSwapQuote>;
 /**
  * Fetch a quote for a withdraw swap operation with the specified parameters.
  *
@@ -102,7 +102,7 @@ export function useWithdrawSwapQuote(
  */
 export function useWithdrawSwapQuote(
   args: UseWithdrawSwapQuoteArgs,
-): ReadResult<SwapQuote>;
+): ReadResult<PositionSwapQuote>;
 /**
  * Fetch a quote for a withdraw swap operation with the specified parameters.
  *
@@ -122,7 +122,7 @@ export function useWithdrawSwapQuote(
  */
 export function useWithdrawSwapQuote(
   args: Pausable<UseWithdrawSwapQuoteArgs>,
-): PausableReadResult<SwapQuote>;
+): PausableReadResult<PositionSwapQuote>;
 
 export function useWithdrawSwapQuote({
   suspense = false,
@@ -133,7 +133,7 @@ export function useWithdrawSwapQuote({
   suspense?: boolean;
   pause?: boolean;
 }): SuspendableResult<
-  SwapQuote,
+  PositionSwapQuote,
   | UnexpectedError
   | ValidationError<InsufficientLiquidityError | AmountTooSmallError>
 > {
@@ -208,7 +208,7 @@ export function useWithdrawSwapQuoteAction(
   options: Required<CurrencyQueryOptions> = DEFAULT_QUERY_OPTIONS,
 ): UseAsyncTask<
   WithdrawSwapQuoteRequest,
-  SwapQuote,
+  PositionSwapQuote,
   | UnexpectedError
   | ValidationError<InsufficientLiquidityError | AmountTooSmallError>
 > {

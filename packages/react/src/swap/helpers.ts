@@ -36,19 +36,24 @@ import {
 } from '../helpers';
 import { type UseAsyncTask, useAsyncTask } from '../helpers/tasks';
 
+/** A position swap quote with the approvals the user still has to sign for it. */
+export type PositionSwapQuote = SwapQuote & {
+  approvals: PositionSwapApproval[];
+};
+
 export function extractPositionSwapQuote(
   data:
     | PositionSwapByIntentApprovalsRequired
     | InsufficientLiquidityError
     | AmountTooSmallError,
 ): Result<
-  SwapQuote,
+  PositionSwapQuote,
   | ValidationError<InsufficientLiquidityError | AmountTooSmallError>
   | UnexpectedError
 > {
   switch (data.__typename) {
     case 'PositionSwapByIntentApprovalsRequired':
-      return ok(data.quote);
+      return ok({ ...data.quote, approvals: data.approvals });
     case 'InsufficientLiquidityError':
     case 'AmountTooSmallError':
       return err(ValidationError.fromGqlNode(data));

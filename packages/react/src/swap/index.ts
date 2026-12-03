@@ -1,6 +1,7 @@
 export type {
   PositionSwapHandler,
   PositionSwapPlan,
+  PositionSwapQuote,
   PositionSwapValue,
   SwapHandlerOptions,
   SwapSignerError,

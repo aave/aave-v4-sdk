@@ -4,7 +4,6 @@ import type {
   AmountTooSmallError,
   InsufficientLiquidityError,
   SupplySwapQuoteRequest,
-  SwapQuote,
 } from '@aave/graphql';
 import { QuoteAccuracy, SupplySwapQuoteQuery } from '@aave/graphql';
 import type { NullishDeep, Prettify } from '@aave/types';
@@ -26,6 +25,7 @@ import {
   type CurrencyQueryOptions,
   DEFAULT_QUERY_OPTIONS,
   extractPositionSwapQuote,
+  type PositionSwapQuote,
 } from './helpers';
 
 function injectSupplySwapQuoteAccuracy(
@@ -61,7 +61,7 @@ export type UseSupplySwapQuoteArgs = Prettify<
  */
 export function useSupplySwapQuote(
   args: UseSupplySwapQuoteArgs & Suspendable,
-): SuspenseResult<SwapQuote>;
+): SuspenseResult<PositionSwapQuote>;
 /**
  * Fetch a quote for a supply swap operation with the specified parameters.
  *
@@ -82,7 +82,7 @@ export function useSupplySwapQuote(
  */
 export function useSupplySwapQuote(
   args: Pausable<UseSupplySwapQuoteArgs> & Suspendable,
-): PausableSuspenseResult<SwapQuote>;
+): PausableSuspenseResult<PositionSwapQuote>;
 /**
  * Fetch a quote for a supply swap operation with the specified parameters.
  *
@@ -99,7 +99,7 @@ export function useSupplySwapQuote(
  */
 export function useSupplySwapQuote(
   args: UseSupplySwapQuoteArgs,
-): ReadResult<SwapQuote>;
+): ReadResult<PositionSwapQuote>;
 /**
  * Fetch a quote for a supply swap operation with the specified parameters.
  *
@@ -119,7 +119,7 @@ export function useSupplySwapQuote(
  */
 export function useSupplySwapQuote(
   args: Pausable<UseSupplySwapQuoteArgs>,
-): PausableReadResult<SwapQuote>;
+): PausableReadResult<PositionSwapQuote>;
 
 export function useSupplySwapQuote({
   suspense = false,
@@ -130,7 +130,7 @@ export function useSupplySwapQuote({
   suspense?: boolean;
   pause?: boolean;
 }): SuspendableResult<
-  SwapQuote,
+  PositionSwapQuote,
   | UnexpectedError
   | ValidationError<InsufficientLiquidityError | AmountTooSmallError>
 > {
@@ -205,7 +205,7 @@ export function useSupplySwapQuoteAction(
   options: Required<CurrencyQueryOptions> = DEFAULT_QUERY_OPTIONS,
 ): UseAsyncTask<
   SupplySwapQuoteRequest,
-  SwapQuote,
+  PositionSwapQuote,
   | UnexpectedError
   | ValidationError<InsufficientLiquidityError | AmountTooSmallError>
 > {
