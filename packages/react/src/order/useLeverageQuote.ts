@@ -2,6 +2,7 @@ import { leverageQuote } from '@aave/client/actions';
 import type { UnexpectedError, ValidationError } from '@aave/core';
 import type {
   AmountTooSmallError,
+  HealthFactorTooLowError,
   InsufficientLiquidityError,
   LeverageApprovalsRequired,
   LeverageQuoteRequest,
@@ -137,7 +138,9 @@ export function useLeverageQuote({
 }): SuspendableResult<
   LeverageApprovalsRequired,
   | UnexpectedError
-  | ValidationError<InsufficientLiquidityError | AmountTooSmallError>
+  | ValidationError<
+      InsufficientLiquidityError | AmountTooSmallError | HealthFactorTooLowError
+    >
 > {
   const client = useAaveClient();
 
@@ -214,7 +217,9 @@ export function useLeverageQuoteAction(
   LeverageQuoteRequest,
   LeverageApprovalsRequired,
   | UnexpectedError
-  | ValidationError<InsufficientLiquidityError | AmountTooSmallError>
+  | ValidationError<
+      InsufficientLiquidityError | AmountTooSmallError | HealthFactorTooLowError
+    >
 > {
   const client = useAaveClient();
 

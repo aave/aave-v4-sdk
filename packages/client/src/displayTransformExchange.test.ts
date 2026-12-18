@@ -44,6 +44,7 @@ const MOCK_CHAIN = {
     nativeToken: {
       __typename: 'TokenInfo',
       id: 'token-info-eth',
+      tokenId: 'token-info-eth',
       name: 'Ether',
       symbol: 'ETH',
       canonicalSymbol: 'ETH',
@@ -54,6 +55,7 @@ const MOCK_CHAIN = {
     wrappedNativeToken: {
       __typename: 'TokenInfo',
       id: 'token-info-weth',
+      tokenId: 'token-info-weth',
       name: 'Wrapped Ether',
       symbol: 'WETH',
       canonicalSymbol: 'WETH',
@@ -70,6 +72,7 @@ const MOCK_CHAIN = {
   nativeWrappedInfo: {
     __typename: 'TokenInfo',
     id: 'token-info-weth',
+    tokenId: 'token-info-weth',
     name: 'Wrapped Ether',
     symbol: 'WETH',
     canonicalSymbol: 'WETH',
@@ -80,6 +83,7 @@ const MOCK_CHAIN = {
   nativeInfo: {
     __typename: 'TokenInfo',
     id: 'token-info-eth',
+    tokenId: 'token-info-eth',
     name: 'Ether',
     symbol: 'ETH',
     canonicalSymbol: 'ETH',
@@ -132,6 +136,7 @@ function makeWethToken(isWrappedNativeToken = true) {
     info: {
       __typename: 'TokenInfo',
       id: 'token-info-weth',
+      tokenId: 'token-info-weth',
       name: 'Wrapped Ether',
       symbol: 'WETH',
       canonicalSymbol: 'WETH',
@@ -178,7 +183,9 @@ function makeHubAsset(isWrappedNativeToken = true) {
     summary: {
       __typename: 'HubAssetSummary',
       supplied: makeErc20Amount(isWrappedNativeToken),
+      supplyCap: makeErc20Amount(isWrappedNativeToken),
       borrowed: makeErc20Amount(isWrappedNativeToken),
+      borrowCap: makeErc20Amount(isWrappedNativeToken),
       availableLiquidity: makeErc20Amount(isWrappedNativeToken),
       supplyApy: MOCK_PERCENT,
       borrowApy: MOCK_PERCENT,

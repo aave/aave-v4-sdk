@@ -1,5 +1,8 @@
 import type { FragmentOf } from 'gql.tada';
-import { ExchangeAmountFragment } from './fragments/common';
+import {
+  Erc20AmountFragment,
+  ExchangeAmountFragment,
+} from './fragments/common';
 import {
   PaginatedSpokePositionManagerResultFragment,
   PaginatedSpokeUserPositionManagerResultFragment,
@@ -81,8 +84,20 @@ export const SpokeSummarySampleFragment = graphql(
     borrows {
       ...ExchangeAmount
     }
+    borrowable {
+      ...ExchangeAmount
+    }
+    withdrawable {
+      ...ExchangeAmount
+    }
+    borrowableAmount {
+      ...Erc20Amount
+    }
+    withdrawableAmount {
+      ...Erc20Amount
+    }
   }`,
-  [ExchangeAmountFragment],
+  [ExchangeAmountFragment, Erc20AmountFragment],
 );
 export type SpokeSummarySample = FragmentOf<typeof SpokeSummarySampleFragment>;
 
@@ -90,7 +105,7 @@ export type SpokeSummarySample = FragmentOf<typeof SpokeSummarySampleFragment>;
  * @internal
  */
 export const SpokeSummaryHistoryQuery = graphql(
-  `query SpokeSummaryHistory($request: SpokeSummaryHistoryRequest!) {
+  `query SpokeSummaryHistory($request: SpokeSummaryHistoryRequest!, $currency: Currency!) {
     value: spokeSummaryHistory(request: $request) {
       ...SpokeSummarySample
     }

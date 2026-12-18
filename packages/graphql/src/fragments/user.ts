@@ -158,6 +158,7 @@ export const UserPositionFragment = graphql(
       ...Spoke
     }
     user
+    owner
     createdAt
     netApy {
       ...PercentNumber
@@ -170,6 +171,15 @@ export const UserPositionFragment = graphql(
     }
     netAccruedInterest(currency: $currency) {
       ...ExchangeAmount
+    }
+    costBasis(currency: $currency) {
+      ...ExchangeAmount
+    }
+    pnl(currency: $currency) {
+      ...ExchangeAmount
+    }
+    pnlPercent(currency: $currency) {
+      ...PercentNumber
     }
     totalCollateral(currency: $currency) {
       ...ExchangeAmountWithChange
@@ -328,6 +338,9 @@ export const ApySampleFragment = graphql(
     __typename
     date
     avgRate {
+      ...PercentNumber
+    }
+    underlyingApy {
       ...PercentNumber
     }
   }`,

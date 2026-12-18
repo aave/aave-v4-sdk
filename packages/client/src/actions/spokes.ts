@@ -152,5 +152,12 @@ export function spokeSummaryHistory(
     requestPolicy = DEFAULT_QUERY_OPTIONS.requestPolicy,
   }: RequestPolicyOptions = DEFAULT_QUERY_OPTIONS,
 ): ResultAsync<SpokeSummarySample[], UnexpectedError> {
-  return client.query(SpokeSummaryHistoryQuery, { request }, { requestPolicy });
+  return client.query(
+    SpokeSummaryHistoryQuery,
+    {
+      request,
+      currency: request.currency ?? DEFAULT_QUERY_OPTIONS.currency,
+    },
+    { requestPolicy },
+  );
 }

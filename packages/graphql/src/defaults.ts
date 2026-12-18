@@ -57,6 +57,13 @@ export const inputDefaults: InputDefaults = {
       market: 'MarketDebtSwapQuoteInput',
     },
   },
+  ChainTokenCategories: {
+    defaults: {
+      groups: [],
+      uncategorized: false,
+    },
+    fields: {},
+  },
   HubAssetHoldersRequest: {
     defaults: {
       filter: 'SUPPLIED',
@@ -241,6 +248,7 @@ export const inputDefaults: InputDefaults = {
   ReservesRequestQuery: {
     defaults: {},
     fields: {
+      chainTokenCategories: 'ChainTokenCategories',
       symbolChainIds: 'SymbolInput',
     },
   },

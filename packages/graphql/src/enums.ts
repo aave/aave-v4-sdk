@@ -83,6 +83,21 @@ export enum ActivityType {
   RepayWithSupply = 'REPAY_WITH_SUPPLY',
   WithdrawSwap = 'WITHDRAW_SWAP',
   Leverage = 'LEVERAGE',
+  /**
+   * A reserve's collateral factor, max liquidation bonus or liquidation fee changed.
+   * Has no user, and is not returned when filtering by user or user position.
+   */
+  UpdatedReserveDynamicConfig = 'UPDATED_RESERVE_DYNAMIC_CONFIG',
+  /**
+   * A reserve's price source changed.
+   * Has no user, and is not returned when filtering by user or user position.
+   */
+  UpdatedReservePriceSource = 'UPDATED_RESERVE_PRICE_SOURCE',
+  /**
+   * A spoke's liquidation config changed.
+   * Has no user, and is not returned when filtering by user or user position.
+   */
+  UpdatedSpokeLiquidationConfig = 'UPDATED_SPOKE_LIQUIDATION_CONFIG',
 }
 
 /**
@@ -281,6 +296,66 @@ export enum TokenCategory {
   TokenizedStock = 'TOKENIZED_STOCK',
   BtcDerived = 'BTC_DERIVED',
   YieldBearingStable = 'YIELD_BEARING_STABLE',
+  Commodity = 'COMMODITY',
+  ProjectToken = 'PROJECT_TOKEN',
+}
+
+/**
+ * The heading a token is listed under.
+ */
+export enum TokenCategoryGroup {
+  /**
+   * Crypto assets, including every token in no category.
+   */
+  Crypto = 'CRYPTO',
+  /**
+   * Tokenized stocks.
+   */
+  Stocks = 'STOCKS',
+  /**
+   * Commodities.
+   */
+  Commodities = 'COMMODITIES',
+}
+
+/**
+ * The width of a square token icon, in pixels.
+ */
+export enum IconSize {
+  /**
+   * 16 pixels wide.
+   */
+  W16 = 'W16',
+  /**
+   * 32 pixels wide.
+   */
+  W32 = 'W32',
+  /**
+   * 64 pixels wide.
+   */
+  W64 = 'W64',
+  /**
+   * 128 pixels wide.
+   */
+  W128 = 'W128',
+  /**
+   * 256 pixels wide.
+   */
+  W256 = 'W256',
+}
+
+/**
+ * The encoding of a token icon.
+ */
+export enum IconFormat {
+  /**
+   * PNG image.
+   */
+  Png = 'PNG',
+  /**
+   * WebP image.
+   */
+  Webp = 'WEBP',
 }
 
 /**

@@ -3,6 +3,7 @@ import type { ValidationError } from '@aave/core';
 import type {
   AmountTooSmallError,
   ERC20PermitSignature,
+  HealthFactorTooLowError,
   InsufficientBalanceError,
   InsufficientLiquidityError,
   LeverageQuoteRequest,
@@ -101,6 +102,7 @@ export function useLeverage(
       | InsufficientBalanceError
       | InsufficientLiquidityError
       | AmountTooSmallError
+      | HealthFactorTooLowError
     >
 > {
   const client = useAaveClient();

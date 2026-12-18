@@ -299,6 +299,7 @@ export const ReserveHolderFragment = graphql(
     weight {
       ...PercentNumber
     }
+    lastActivityAt
   }`,
   [Erc20AmountFragment, PercentNumberFragment],
 );

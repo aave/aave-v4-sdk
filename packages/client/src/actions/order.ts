@@ -9,6 +9,7 @@ import {
   type CancelOrderExecutionPlan,
   CancelOrderMutation,
   type CancelOrderRequest,
+  type HealthFactorTooLowError,
   type InsufficientBalanceError,
   type InsufficientLiquidityError,
   type LeverageApprovalsRequired,
@@ -73,7 +74,9 @@ export function leverageQuote(
 ): ResultAsync<
   LeverageApprovalsRequired,
   | UnexpectedError
-  | ValidationError<InsufficientLiquidityError | AmountTooSmallError>
+  | ValidationError<
+      InsufficientLiquidityError | AmountTooSmallError | HealthFactorTooLowError
+    >
 > {
   return client
     .query(
@@ -89,6 +92,7 @@ export function leverageQuote(
 
         case 'InsufficientLiquidityError':
         case 'AmountTooSmallError':
+        case 'HealthFactorTooLowError':
           return ValidationError.fromGqlNode(result).asResultAsync();
 
         default:

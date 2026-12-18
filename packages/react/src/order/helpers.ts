@@ -13,6 +13,7 @@ import {
 import type {
   AmountTooSmallError,
   ERC20PermitSignature,
+  HealthFactorTooLowError,
   InsufficientBalanceError,
   InsufficientLiquidityError,
   LeverageApprovalsRequired,
@@ -45,10 +46,13 @@ export function extractLeverageQuote(
   data:
     | LeverageApprovalsRequired
     | InsufficientLiquidityError
-    | AmountTooSmallError,
+    | AmountTooSmallError
+    | HealthFactorTooLowError,
 ): Result<
   LeverageApprovalsRequired,
-  | ValidationError<InsufficientLiquidityError | AmountTooSmallError>
+  | ValidationError<
+      InsufficientLiquidityError | AmountTooSmallError | HealthFactorTooLowError
+    >
   | UnexpectedError
 > {
   switch (data.__typename) {
@@ -58,6 +62,7 @@ export function extractLeverageQuote(
       return ok(data);
     case 'InsufficientLiquidityError':
     case 'AmountTooSmallError':
+    case 'HealthFactorTooLowError':
       return err(ValidationError.fromGqlNode(data));
     default:
       return err(

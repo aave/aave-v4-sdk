@@ -20,9 +20,10 @@ input ActivitiesRequestQuery @oneOf {
   chainIds: [ChainId!]
   txHash: TxHashInput
   userPositionId: UserPositionId
+  reserveId: ReserveId
 }
 
-union ActivityItem = BorrowActivity | SupplyActivity | WithdrawActivity | RepayActivity | LiquidatedActivity | UsingAsCollateralActivity | UpdatedDynamicConfigActivity | UpdatedRiskPremiumActivity | TokenSwapActivity | SupplySwapActivity | BorrowSwapActivity | RepayWithSupplyActivity | WithdrawSwapActivity | LeverageActivity
+union ActivityItem = BorrowActivity | SupplyActivity | WithdrawActivity | RepayActivity | LiquidatedActivity | UsingAsCollateralActivity | UpdatedDynamicConfigActivity | UpdatedRiskPremiumActivity | TokenSwapActivity | SupplySwapActivity | BorrowSwapActivity | RepayWithSupplyActivity | WithdrawSwapActivity | LeverageActivity | UpdatedReserveDynamicConfigActivity | UpdatedReservePriceSourceActivity | UpdatedSpokeLiquidationConfigActivity
 
 enum ActivityType {
   SUPPLY
@@ -39,6 +40,30 @@ enum ActivityType {
   REPAY_WITH_SUPPLY
   WITHDRAW_SWAP
   LEVERAGE
+
+  """
+  A reserve's collateral factor, max liquidation bonus or liquidation fee changed. Has no
+  user, and is not returned when `user` or `userPositionId` is set.
+  """
+  UPDATED_RESERVE_DYNAMIC_CONFIG
+
+  """
+  A reserve's price source changed. Has no user, and is not returned when `user` or
+  `userPositionId` is set.
+  """
+  UPDATED_RESERVE_PRICE_SOURCE
+
+  """
+  A spoke's liquidation config changed. Has no user, and is not returned when `user` or
+  `userPositionId` is set.
+  """
+  UPDATED_SPOKE_LIQUIDATION_CONFIG
+}
+
+"""An address before and after a change."""
+type AddressChangeSnapshot {
+  before: EvmAddress!
+  after: EvmAddress!
 }
 
 scalar AlwaysTrue
@@ -73,6 +98,14 @@ enum ApyMetric {
 type ApySample {
   date: DateTime!
   avgRate: PercentNumber!
+
+  """
+  The yield the underlying asset earns outside the pool at this date, as a 30-day trailing
+  measure. Zero when the asset accrues nothing. Null when it can't be read for this date,
+  such as before the asset had a price source or before the 30 days of history the measure
+  needs.
+  """
+  underlyingApy: PercentNumber
 }
 
 type Asset {
@@ -196,6 +229,12 @@ input AssetsRequest {
 }
 
 scalar BigDecimal
+
+"""A decimal value before and after a change."""
+type BigDecimalChangeSnapshot {
+  before: BigDecimal!
+  after: BigDecimal!
+}
 
 scalar BigInt
 
@@ -345,6 +384,15 @@ input ChainRequest {
 input ChainTokenCategories {
   chainId: ChainId!
   categories: [TokenCategory!]!
+
+  """
+  Also match every token listed under these headings. `CRYPTO` includes the tokens in no
+  category.
+  """
+  groups: [TokenCategoryGroup!]! = []
+
+  """Also match the tokens in no category."""
+  uncategorized: Boolean! = false
 }
 
 input ChainTokenInput {
@@ -379,6 +427,57 @@ input ClaimRewardsRequest {
 
   """The chain to claim on"""
   chainId: ChainId!
+}
+
+type CollateralExposureHub {
+  """The id for the hub"""
+  id: HubId!
+
+  """The hub name"""
+  name: String!
+
+  """The hub name, formatted for display."""
+  displayName: String!
+
+  """The hub address"""
+  address: EvmAddress!
+
+  """The chain the hub is deployed on"""
+  chain: Chain!
+
+  """The external curator of this hub, if any."""
+  externalCurator: ExternalCurator
+}
+
+type CollateralExposureHubAsset {
+  """The id for the hub asset"""
+  id: HubAssetId!
+
+  """The onchain asset id"""
+  onchainAssetId: OnChainHubAssetId!
+
+  """The underlying token"""
+  underlying: Erc20Token!
+
+  """The hub the asset is held on"""
+  hub: CollateralExposureHub!
+}
+
+type CollateralExposureSpoke {
+  """The id for the spoke"""
+  id: SpokeId!
+
+  """The spoke name (offchain)"""
+  name: String!
+
+  """The spoke name, formatted for display."""
+  displayName: String!
+
+  """The spoke address"""
+  address: EvmAddress!
+
+  """The spoke chain"""
+  chain: Chain!
 }
 
 type CollateralFactorVariation {
@@ -464,7 +563,9 @@ type EarnScopePreview {
   """
   earnings: Erc20AmountVariation
 
-  """Supply rewards the plan gains or gives up on the row's own reserves."""
+  """
+  Supply rewards the plan gains, gives up or pays differently on the row's own reserves.
+  """
   rewards: PreviewRewardOutcome!
 
   """
@@ -753,6 +854,22 @@ type HealthFactorError {
 
 union HealthFactorResult = HealthFactorVariation | HealthFactorError
 
+"""
+The order would leave the position's health factor under 1.01, where an order is refused.
+"""
+type HealthFactorTooLowError {
+  reason: String!
+
+  """The health factor the order would leave the position at."""
+  healthFactor: BigDecimal!
+
+  """
+  The whole-position multiplier at which the projected health factor reaches 1.01, given the
+  debt this order draws per unit of collateral.
+  """
+  maxSafeMultiplier: BigDecimal!
+}
+
 type HealthFactorVariation {
   current: BigDecimal
   after: BigDecimal
@@ -812,6 +929,111 @@ type HubAsset {
   """The hub asset settings"""
   settings: HubAssetSettings!
   userState: HubAssetUserState
+
+  """
+  The collateral backing this asset's borrowers, across every spoke drawing it
+  """
+  collateralExposure: HubAssetCollateralExposure!
+}
+
+type HubAssetAcceptedCollateral {
+  """The collateral hub asset"""
+  asset: CollateralExposureHubAsset!
+
+  """The market accepting it"""
+  spoke: CollateralExposureSpoke!
+
+  """The collateral factor of the asset in that market"""
+  collateralFactor: PercentNumber!
+}
+
+"""
+Each borrower's collateral counts in proportion to this asset's share of that borrower's
+debt, across every asset and hub the borrower owes. Empty, with zero totals, when nothing
+is borrowed.
+"""
+type HubAssetCollateralExposure {
+  """The attributed collateral by asset, largest first"""
+  byAsset: [HubAssetCollateralExposureAsset!]!
+
+  """
+  The attributed collateral by the hub it is held on and the spoke borrowing through it,
+  largest first
+  """
+  bySource: [HubAssetCollateralExposureSource!]!
+
+  """The total attributed collateral"""
+  totalCollateral(currency: Currency! = USD): ExchangeAmount!
+
+  """The asset borrowed across the borrowers counted"""
+  totalBorrowed: DecimalNumber!
+
+  """The same, in a currency"""
+  totalBorrowedValue(currency: Currency! = USD): ExchangeAmount!
+
+  """When the figures were read"""
+  asOf: DateTime!
+
+  """
+  The collateral accepted by the markets where this asset is configured as borrowable, one
+  entry per collateral asset and market. A market stays listed while it is paused, frozen
+  or capped at zero. Listed whether or not any of it backs a borrower yet, so an entry can
+  also appear in `byAsset`.
+  """
+  acceptedCollateral: [HubAssetAcceptedCollateral!]!
+}
+
+type HubAssetCollateralExposureAsset {
+  """The collateral hub asset"""
+  asset: CollateralExposureHubAsset!
+
+  """The attributed amount, in the collateral's tokens"""
+  amount: DecimalNumber!
+
+  """The attributed value"""
+  value(currency: Currency! = USD): ExchangeAmount!
+
+  """This asset's share of the total attributed collateral"""
+  share: PercentNumber!
+
+  """
+  The same slice by the spoke the collateral is supplied on, largest first
+  """
+  sources: [HubAssetCollateralExposureAssetSource!]!
+}
+
+type HubAssetCollateralExposureAssetSource {
+  """The spoke the collateral is supplied on"""
+  spoke: CollateralExposureSpoke!
+
+  """The attributed amount, in the collateral's tokens"""
+  amount: DecimalNumber!
+
+  """The attributed value"""
+  value(currency: Currency! = USD): ExchangeAmount!
+
+  """This spoke's share of the asset's attributed collateral"""
+  share: PercentNumber!
+
+  """
+  The collateral factor of the asset in this market, as currently configured. A borrower
+  can still be bound to an earlier one.
+  """
+  collateralFactor: PercentNumber!
+}
+
+type HubAssetCollateralExposureSource {
+  """The hub the collateral is held on"""
+  hub: CollateralExposureHub!
+
+  """The spoke the borrowers borrow through"""
+  spoke: CollateralExposureSpoke!
+
+  """The attributed value"""
+  value(currency: Currency! = USD): ExchangeAmount!
+
+  """This source's share of the total attributed collateral"""
+  share: PercentNumber!
 }
 
 input HubAssetHoldersRequest {
@@ -906,8 +1128,20 @@ type HubAssetSummary {
   """The supplied amount"""
   supplied: Erc20Amount!
 
+  """
+  The supply caps of all connected spokes, summed, tokenization spokes included. Uncapped
+  spokes are left out
+  """
+  supplyCap: Erc20Amount!
+
   """The borrowed amount"""
   borrowed: Erc20Amount!
+
+  """
+  The borrow caps of the connected spokes that list this asset, summed. Uncapped spokes
+  are left out
+  """
+  borrowCap: Erc20Amount!
 
   """The available liquidity"""
   availableLiquidity: Erc20Amount!
@@ -985,6 +1219,9 @@ input HubAssetsRequestQuery @oneOf {
 
   """Hub assets for a token across chains, matched by its symbol"""
   symbolChainIds: SymbolInput
+
+  """The named hub assets. One that does not exist is left out"""
+  hubAssetIds: [HubAssetId!]
 }
 
 """Display copy for a hub. Null when none has been written."""
@@ -1153,6 +1390,21 @@ input HubsRequestQuery @oneOf {
   externalCuratorId: ID
 }
 
+"""The encoding of a token icon."""
+enum IconFormat {
+  PNG
+  WEBP
+}
+
+"""The width of a square token icon, in pixels."""
+enum IconSize {
+  W16
+  W32
+  W64
+  W128
+  W256
+}
+
 type InsufficientBalanceError {
   """The amount required to do the original transaction"""
   required: DecimalNumber!
@@ -1173,14 +1425,26 @@ The bought collateral / borrowed debt of a leverage order and its effective mult
 """
 type Leverage {
   collateral: PositionAmount!
+
+  """
+  The debt the swap sold for the collateral: the quoted amount until the order fills, what
+  the fill took after. A filled order can have borrowed more than this; see `returned`.
+  """
   debt: PositionAmount!
 
   """
-  The whole position's collateral over its net equity, in USD, after the order. Orders quoted
-  before this measure carry an earlier one: collateral over the deposit plus the balance
-  already in the collateral reserve. Read `debt` for what the order borrowed.
+  The whole position's collateral over its net equity, in USD, after the order. Older orders
+  carry an earlier measure: collateral over the deposit plus the collateral reserve's balance.
+  Read `debt` and `returned` for what the order borrowed.
   """
   multiplier: BigDecimal!
+
+  """
+  Debt the order borrowed that the swap didn't use, sent to the user's wallet rather than
+  repaid. The borrow covers the quote's worst case, so a better fill leaves some. Null until
+  the order fills, and for an order that fixes the debt it sells, which spends all of it.
+  """
+  returned: Erc20Amount
 }
 
 type LeverageActivity {
@@ -1193,8 +1457,8 @@ type LeverageActivity {
   debt: PositionAmount!
 
   """
-  The whole position's collateral over its net equity, in USD, after the order. Orders quoted
-  before this measure carry an earlier, deposit-based one.
+  The whole position's collateral over its net equity, in USD, after the order. Older orders
+  carry an earlier measure: collateral over the deposit plus the collateral reserve's balance.
   """
   multiplier: BigDecimal!
   explorerUrl: String!
@@ -1207,16 +1471,16 @@ type LeverageApprovalsRequired {
   approvals: [OrderApproval!]!
 
   """
-  The position's whole-position multiplier before this order, counting `additionalCollateral`
+  The position's multiplier before this order, counting `additionalCollateral`
   and any balance in the collateral reserve the order turns on as collateral. A requested
   `multiplier` must be above it; a position with no debt starts at 1.
   """
   minMultiplier: BigDecimal!
 
   """
-  The whole-position multiplier at which this position becomes liquidatable, given the debt
-  this quote draws per unit of collateral. A hard wall, not a recommendation: sitting at it is
-  one price tick from liquidation.
+  The whole-position multiplier at which the projected health factor reaches 1.01, below which
+  an order is refused, given the debt this quote draws per unit of collateral. A hard wall, not
+  a recommendation: sitting at it is about one price tick from liquidation.
   """
   maxSafeMultiplier: BigDecimal!
 }
@@ -1227,7 +1491,7 @@ input LeverageQuoteRequest @oneOf {
   fromQuote: FromQuoteLeverageQuoteInput
 }
 
-union LeverageQuoteResult = LeverageApprovalsRequired | InsufficientLiquidityError | AmountTooSmallError
+union LeverageQuoteResult = LeverageApprovalsRequired | InsufficientLiquidityError | AmountTooSmallError | HealthFactorTooLowError
 
 input LimitDebtSwapQuoteInput {
   quoteId: SwapQuoteId
@@ -1244,10 +1508,10 @@ input LimitDebtSwapQuoteInput {
 
 """
 Limit leverage: specify the exact collateral to buy and debt to take (the limit price is implied
-by their ratio), rather than a market multiplier. The whole-position multiplier the order
-reaches is read off those amounts and still checked against the safe ceiling. A limit price that
-takes less debt than the collateral is worth is held to the same ceiling as a market order
-rather than a looser one.
+by their ratio), rather than a market multiplier. The order is refused when those amounts would
+leave a health factor under 1.01, and the whole-position multiplier it reaches is read off them.
+A limit price that takes less debt than the collateral is worth reports the same
+`maxSafeMultiplier` as a market order, so the order itself can land somewhat above it.
 """
 input LimitLeverageQuoteInput {
   quoteId: OrderQuoteId
@@ -1308,6 +1572,10 @@ input LimitSupplySwapQuoteInput {
   newAmount: BigDecimal!
   user: EvmAddress!
   kind: SupplySwapKind
+
+  """
+  Whether the bought reserve is collateral after the swap: true enables it, false turns it off.
+  """
   enableCollateral: Boolean!
 
   """Optional deadline as DateTime. If not provided, uses default expiry."""
@@ -1432,10 +1700,10 @@ input MarketLeverageQuoteInput {
 
   """
   Target multiplier for the whole position after the order: total collateral over net equity,
-  in USD. Must be above the quote's `minMultiplier` and at most its `maxSafeMultiplier`. The
-  swap is sized against estimated costs, so the order lands near the target rather than
-  exactly on it. Omit it to be quoted at a health factor chosen from how closely the two legs
-  track each other.
+  in USD. Must be above the position's current multiplier, which every quote returns as
+  `minMultiplier`, and below `maxSafeMultiplier`. The swap is sized against estimated costs,
+  so the order lands near the target rather than exactly on it. Omit it to be quoted at 90% of
+  `maxSafeMultiplier`.
   """
   multiplier: BigDecimal
 
@@ -1447,6 +1715,7 @@ input MarketLeverageQuoteInput {
 
   """
   Whether to enable the supplied collateral as collateral on the spoke (defaults to true).
+  `false` is refused unless `collateralReserve` is already enabled as collateral.
   """
   enableCollateral: Boolean
   user: EvmAddress!
@@ -1523,7 +1792,8 @@ type MarketScopePreview {
   projectedEarnings(currency: Currency! = USD): ExchangeAmountVariation!
 
   """
-  Rewards the plan gains or gives up on the Market's collateral and debt, judged on its end states.
+  Rewards the plan gains, gives up or pays differently on the Market's collateral and debt,
+  judged on its end states.
   """
   rewards: PreviewRewardOutcome!
 
@@ -1546,6 +1816,10 @@ input MarketSupplySwapQuoteInput {
   buyReserve: ReserveId!
   amount: BigDecimal!
   user: EvmAddress!
+
+  """
+  Whether the bought reserve is collateral after the swap: true enables it, false turns it off.
+  """
   enableCollateral: Boolean!
   selectedSlippage: BigDecimal
 }
@@ -1583,7 +1857,7 @@ type MerklBorrowReward {
 
   """
   `discountApy` per unit of the account's borrow here, after netting. Null for an anonymous
-  request, zero when the account is not eligible.
+  request, zero when the account is not eligible. In a preview, the figure after the action.
   """
   userEffectiveDiscountApy: PercentNumber
   payoutToken: Erc20Token!
@@ -1613,7 +1887,7 @@ type MerklSupplyReward {
 
   """
   `extraApy` per unit of the account's supply here, after netting. Null for an anonymous
-  request, zero when the account is not eligible.
+  request, zero when the account is not eligible. In a preview, the figure after the action.
   """
   userEffectiveExtraApy: PercentNumber
   payoutToken: Erc20Token!
@@ -2298,7 +2572,9 @@ type PreviewRewardOutcome {
   abandoned: [ReserveReward!]!
   acquired: [ReserveReward!]!
 
-  """Rewards the account stays eligible for whose effective APY the action moves."""
+  """
+  Rewards the account stays eligible for whose effective APY the action moves.
+  """
   adjusted: [ReserveReward!]!
   lost: [PreviewReward!]! @deprecated(reason: "Use abandoned with ReserveReward instead.")
   gained: [PreviewReward!]! @deprecated(reason: "Use acquired with ReserveReward instead.")
@@ -2482,6 +2758,15 @@ type RepayWithSupply {
   supply: PositionAmount!
   kind: RepayWithSupplyKind!
   orderClass: SwapOrderClass!
+
+  """
+  Collateral the order withdrew that the swap didn't sell, sent to the user's wallet rather
+  than resupplied. The withdrawal covers the quote's worst case, so a better fill leaves
+  some. Null until the order fills, and for an order that fixes the collateral it sells.
+  A max one withdraws a little over what it sells to cover interest until it fills, and
+  that rest also goes to the wallet without showing here.
+  """
+  returned: Erc20Amount
 }
 
 type RepayWithSupplyActivity {
@@ -2527,10 +2812,12 @@ type Reserve {
 
   """Whether this reserve can be the destination of a position swap."""
   canSwapTo(type: PositionSwapType): Boolean!
-  spoke: Spoke!
 
-  """Null when the reserve has no price source yet."""
+  """
+  The oracle this reserve is priced by. Null when the reserve has no price source yet.
+  """
   oracle: ReserveOracle
+  spoke: Spoke!
 }
 
 input ReserveAmountInput @oneOf {
@@ -2572,6 +2859,16 @@ type ReserveHolder {
   address: EvmAddress!
   amount: Erc20Amount!
   weight: PercentNumber!
+
+  """
+  When the account's balance on the requested side last moved. For the supplied side: a
+  supply, a withdrawal, a collateral toggle, or a liquidation seizing it. For the borrowed
+  side: a borrow, a repayment, or a liquidation repaying it. Across every reserve of the
+  hub asset when the holders are a hub asset's. In `hubAssetHolders`, for a tokenization
+  spoke: when it last added or removed liquidity on the hub. Null when no such event is
+  indexed.
+  """
+  lastActivityAt: DateTime
 }
 
 enum ReserveHoldersFilter {
@@ -2597,30 +2894,62 @@ input ReserveInput {
 }
 
 type ReserveOracle {
-  """The reserve's price source contract (adapter)."""
+  """
+  The price source contract the reserve's spoke names: an adapter, or a Chainlink feed
+  read directly.
+  """
   address: EvmAddress!
+
+  """
+  Whether the price follows the market, is a constant, or is set by an admin.
+  """
   kind: ReserveOracleKind!
+
+  """
+  What the contract says it prices, such as `wstETH / USD`. Null when it publishes none.
+  """
   description: String
 
-  """The oracle's own answer in USD. Null when inputs are missing."""
+  """
+  The oracle's current answer in USD, in its own decimals. Null when an input it needs has
+  no value yet.
+  """
   price: DecimalNumber
 
   """
-  Oldest feed update, or for MANUAL the last time an admin set the price. Null for FIXED or when a feed never answered.
+  When the stalest feed in `feeds` last updated, or for `MANUAL` when an admin last set the
+  price. Null for `FIXED`, when any feed has never answered, and for a `MANUAL` price never
+  set since deployment.
   """
   lastUpdatedAt: DateTime
 
-  """When the Pendle principal token this oracle prices matures. Null otherwise."""
+  """
+  When the Pendle principal token this oracle prices matures. Null for every other oracle.
+  """
   maturity: DateTime
 
-  """First time this address became a reserve's price source on this chain."""
+  """
+  Who operates the oracle. Chainlink when every feed is a Chainlink feed, a reviewed name
+  otherwise, and null when neither is known.
+  """
+  provider: ReserveOracleProvider
+
+  """
+  The first time this contract became a reserve's price source on this chain, or a reviewed
+  creation date where one is set.
+  """
   createdAt: DateTime!
 
-  """Null until a backfill fills old rows."""
+  """
+  The transaction that first named this contract as a reserve's price source, or a reviewed
+  creation transaction where one is set. Null for sources named before transactions were
+  recorded, until they are filled in.
+  """
   creationTx: TxHash
 
   """
-  Chainlink proxies, aggregators or sinks behind the source. Empty for FIXED.
+  The Chainlink feeds, aggregators and relay sinks the price is composed from, each with its
+  own update time. Empty for a fixed price.
   """
   feeds: [ReserveOracleFeed!]!
 
@@ -2630,12 +2959,6 @@ type ReserveOracle {
   oracle with none.
   """
   cappedRates: [ReserveOracleCappedRate!]
-
-  """
-  Who operates the oracle. Chainlink when every feed is a Chainlink feed, a reviewed name
-  otherwise, and null when neither is known.
-  """
-  provider: ReserveOracleProvider
 
   """
   Who can change the oracle contract: its owner, or a name such as `Aave governance`. Null when
@@ -2673,14 +2996,8 @@ type ReserveOracleAdministration {
   signers: [EvmAddress!]
 }
 
-"""
-An exchange rate a reserve's oracle reads from a token contract, such as stETH per wstETH, and
-the cap the oracle holds it under.
-"""
 type ReserveOracleCappedRate {
-  """
-  The contract the rate is read from, such as the wstETH token.
-  """
+  """The contract the rate is read from, such as the wstETH token."""
   address: EvmAddress!
 
   """
@@ -2688,9 +3005,7 @@ type ReserveOracleCappedRate {
   """
   description: String
 
-  """
-  The latest rate read, sampled every few minutes.
-  """
+  """The latest rate read, sampled every few minutes."""
   rate: DecimalNumber!
 
   """
@@ -2698,9 +3013,7 @@ type ReserveOracleCappedRate {
   """
   maxRate: DecimalNumber!
 
-  """
-  How fast the cap grows, per year.
-  """
+  """How fast the cap grows, per year."""
   maxYearlyGrowth: PercentNumber!
 
   """
@@ -2711,8 +3024,17 @@ type ReserveOracleCappedRate {
 }
 
 type ReserveOracleFeed {
+  """
+  The feed contract: a Chainlink proxy, an aggregator read directly, or a relay sink.
+  """
   address: EvmAddress!
+
+  """What the feed prices, such as `ETH / USD`. Null for a relay sink."""
   description: String
+
+  """
+  When the feed last updated its answer, as the feed itself reports it. Null before its first.
+  """
   lastUpdatedAt: DateTime
 
   """
@@ -2741,12 +3063,24 @@ type ReserveOracleFeed {
   administration: ReserveOracleAdministration
 }
 
+"""
+Whether a reserve's oracle follows a market, answers a constant, or answers a price an admin
+sets.
+"""
 enum ReserveOracleKind {
+  """Moves with the feeds under it."""
   MARKET
+
+  """A constant fixed at deployment. It has no feeds and no update time."""
   FIXED
+
+  """
+  A price an admin sets by hand. It has no feeds; its update time is the last time it was set.
+  """
   MANUAL
 }
 
+"""A market price for the reserve's underlying token, from CoinGecko."""
 type ReserveOracleMarketPrice {
   """The price in USD."""
   price: BigDecimal!
@@ -2757,6 +3091,7 @@ type ReserveOracleMarketPrice {
   lastUpdatedAt: DateTime!
 }
 
+"""What kind of account owns an oracle or feed contract."""
 enum ReserveOracleOwnerKind {
   """A Safe multisig."""
   SAFE
@@ -2945,6 +3280,7 @@ input ReservesRequestQuery @oneOf {
 
 union Reward = MerklSupplyReward | MerklBorrowReward | SupplyPointsReward | BorrowPointsReward
 
+"""What a campaign's rate is paid on."""
 enum RewardAccrualBasis {
   """The account's whole balance on the rewarded leg."""
   GROSS
@@ -3119,6 +3455,28 @@ type SpokeSummarySample {
   date: DateTime!
   deposits: ExchangeAmount!
   borrows: ExchangeAmount!
+
+  """
+  Room left to borrow as the bucket closed: the borrow cap's headroom, capped by the
+  liquidity the hub had available. Zero while borrowing was paused, frozen or disabled.
+  """
+  borrowable: ExchangeAmount!
+
+  """
+  What could be withdrawn as the bucket closed: the amount supplied, capped by the
+  liquidity the hub had available.
+  """
+  withdrawable: ExchangeAmount!
+
+  """
+  `borrowable` in the underlying token, null when the criteria spans more than one token.
+  """
+  borrowableAmount: Erc20Amount
+
+  """
+  `withdrawable` in the underlying token, on the same terms as `borrowableAmount`.
+  """
+  withdrawableAmount: Erc20Amount
 }
 
 input SpokeTokenInput {
@@ -3502,11 +3860,37 @@ enum TokenCategory {
   TOKENIZED_STOCK
   BTC_DERIVED
   YIELD_BEARING_STABLE
+  COMMODITY
+  PROJECT_TOKEN
 }
 
+"""The heading a token is listed under."""
+enum TokenCategoryGroup {
+  """Crypto assets, including every token in no category."""
+  CRYPTO
+
+  """Tokenized stocks."""
+  STOCKS
+
+  """Commodities."""
+  COMMODITIES
+}
+
+scalar TokenId
+
 type TokenInfo {
-  """The token info id"""
+  """
+  Groups this token with the same asset on other chains, by its display name and symbol:
+  what the `tokenInfo` filters take. Not unique per token — the same id carries a different
+  icon, categories or decimals on each chain. Use `tokenId` to identify one token.
+  """
   id: TokenInfoId!
+
+  """
+  This token on this chain, unique to it: two `TokenInfo`s with the same `tokenId` are
+  identical. The key to cache a `TokenInfo` by.
+  """
+  tokenId: TokenId!
 
   """The token name"""
   name: String!
@@ -3515,7 +3899,15 @@ type TokenInfo {
   symbol: String!
 
   """The token icon"""
-  icon: String!
+  icon(
+    """
+    The icon's width in pixels. A native token's icon comes in one size only; a wrapped native token's follows its ERC-20 image.
+    """
+    size: IconSize! = W256
+
+    """The icon's encoding. A native token's icon comes in one format only."""
+    format: IconFormat! = PNG
+  ): String!
 
   """The token name, formatted for display."""
   displayName: String!
@@ -3526,6 +3918,11 @@ type TokenInfo {
 
   """The token categories"""
   categories: [TokenCategory!]!
+
+  """
+  The heading the token is listed under. A token in no category is `CRYPTO`.
+  """
+  categoryGroup: TokenCategoryGroup!
 
   """
   Case-folded, alias-resolved symbol grouping this token with the same asset on other chains.
@@ -3951,6 +4348,36 @@ type UpdatedDynamicConfigActivity {
   chain: Chain!
 }
 
+type UpdatedReserveDynamicConfigActivity {
+  id: ID!
+  timestamp: DateTime!
+
+  """
+  The transaction that made the change. Null for older changes while it is filled in.
+  """
+  txHash: TxHash
+  chain: Chain!
+  spoke: Spoke!
+  reserve: ReserveInfo!
+  collateralFactor: PercentNumberChangeSnapshot!
+  maxLiquidationBonus: PercentNumberChangeSnapshot!
+  liquidationFee: PercentNumberChangeSnapshot!
+}
+
+type UpdatedReservePriceSourceActivity {
+  id: ID!
+  timestamp: DateTime!
+
+  """
+  The transaction that made the change. Null for older changes while it is filled in.
+  """
+  txHash: TxHash
+  chain: Chain!
+  spoke: Spoke!
+  reserve: ReserveInfo!
+  priceSource: AddressChangeSnapshot!
+}
+
 type UpdatedRiskPremiumActivity {
   id: ID!
   user: EvmAddress!
@@ -3959,6 +4386,21 @@ type UpdatedRiskPremiumActivity {
   spoke: Spoke!
   premium: PercentNumberChangeSnapshot!
   chain: Chain!
+}
+
+type UpdatedSpokeLiquidationConfigActivity {
+  id: ID!
+  timestamp: DateTime!
+
+  """
+  The transaction that made the change. Null for older changes while it is filled in.
+  """
+  txHash: TxHash
+  chain: Chain!
+  spoke: Spoke!
+  targetHealthFactor: BigDecimalChangeSnapshot!
+  healthFactorForMaxBonus: BigDecimalChangeSnapshot!
+  liquidationBonusFactor: PercentNumberChangeSnapshot!
 }
 
 type UserBalance {
@@ -4200,6 +4642,12 @@ type UserPosition {
 
   """The user holding this position"""
   user: EvmAddress!
+
+  """
+  The wallet this position belongs to. The same as `user`, except on a Babylon spoke, where
+  `user` is the proxy contract that holds the position on this wallet's behalf.
+  """
+  owner: EvmAddress!
   createdAt: DateTime!
   totalSupplied(currency: Currency! = USD): ExchangeAmountWithChange!
 
@@ -4214,6 +4662,23 @@ type UserPosition {
 
   """The net collateral which is `totalCollateral` - `totalDebt`"""
   netCollateral(currency: Currency! = USD): ExchangeAmountWithChange!
+
+  """
+  The money put into the position: every supply and repay minus every withdrawal and borrow,
+  each valued in the requested currency on the day it happened. What a position swap traded
+  is left out of its legs, so its cost shows in `pnl` rather than here.
+  """
+  costBasis(currency: Currency! = USD): ExchangeAmount!
+
+  """All-time profit and loss: `netBalance` now minus `costBasis`."""
+  pnl(currency: Currency! = USD): ExchangeAmount!
+
+  """
+  `pnl` as a percentage of everything ever supplied to the position from outside it, so not
+  what a position swap bought, measured in the requested currency. Null when nothing was
+  ever supplied.
+  """
+  pnlPercent(currency: Currency! = USD): PercentNumber
 
   """
   Net APY with the premium on the borrow side and eligible Merkl rewards on both.

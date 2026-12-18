@@ -603,6 +603,28 @@ export type PercentNumberChangeSnapshot = FragmentOf<
   typeof PercentNumberChangeSnapshotFragment
 >;
 
+export const BigDecimalChangeSnapshotFragment = graphql(
+  `fragment BigDecimalChangeSnapshot on BigDecimalChangeSnapshot {
+    __typename
+    before
+    after
+  }`,
+);
+export type BigDecimalChangeSnapshot = FragmentOf<
+  typeof BigDecimalChangeSnapshotFragment
+>;
+
+export const AddressChangeSnapshotFragment = graphql(
+  `fragment AddressChangeSnapshot on AddressChangeSnapshot {
+    __typename
+    before
+    after
+  }`,
+);
+export type AddressChangeSnapshot = FragmentOf<
+  typeof AddressChangeSnapshotFragment
+>;
+
 export const BorrowActivityFragment = graphql(
   `fragment BorrowActivity on BorrowActivity {
     __typename
@@ -821,6 +843,105 @@ export type UpdatedRiskPremiumActivity = FragmentOf<
   typeof UpdatedRiskPremiumActivityFragment
 >;
 
+export const UpdatedReserveDynamicConfigActivityFragment = graphql(
+  `fragment UpdatedReserveDynamicConfigActivity on UpdatedReserveDynamicConfigActivity {
+    __typename
+    id
+    timestamp
+    txHash
+    spoke {
+      ...Spoke
+    }
+    reserve {
+      ...ReserveInfo
+    }
+    collateralFactor {
+      ...PercentNumberChangeSnapshot
+    }
+    maxLiquidationBonus {
+      ...PercentNumberChangeSnapshot
+    }
+    liquidationFee {
+      ...PercentNumberChangeSnapshot
+    }
+    chain {
+      ...Chain
+    }
+  }`,
+  [
+    SpokeFragment,
+    ReserveInfoFragment,
+    PercentNumberChangeSnapshotFragment,
+    ChainFragment,
+  ],
+);
+export type UpdatedReserveDynamicConfigActivity = FragmentOf<
+  typeof UpdatedReserveDynamicConfigActivityFragment
+>;
+
+export const UpdatedReservePriceSourceActivityFragment = graphql(
+  `fragment UpdatedReservePriceSourceActivity on UpdatedReservePriceSourceActivity {
+    __typename
+    id
+    timestamp
+    txHash
+    spoke {
+      ...Spoke
+    }
+    reserve {
+      ...ReserveInfo
+    }
+    priceSource {
+      ...AddressChangeSnapshot
+    }
+    chain {
+      ...Chain
+    }
+  }`,
+  [
+    SpokeFragment,
+    ReserveInfoFragment,
+    AddressChangeSnapshotFragment,
+    ChainFragment,
+  ],
+);
+export type UpdatedReservePriceSourceActivity = FragmentOf<
+  typeof UpdatedReservePriceSourceActivityFragment
+>;
+
+export const UpdatedSpokeLiquidationConfigActivityFragment = graphql(
+  `fragment UpdatedSpokeLiquidationConfigActivity on UpdatedSpokeLiquidationConfigActivity {
+    __typename
+    id
+    timestamp
+    txHash
+    spoke {
+      ...Spoke
+    }
+    targetHealthFactor {
+      ...BigDecimalChangeSnapshot
+    }
+    healthFactorForMaxBonus {
+      ...BigDecimalChangeSnapshot
+    }
+    liquidationBonusFactor {
+      ...PercentNumberChangeSnapshot
+    }
+    chain {
+      ...Chain
+    }
+  }`,
+  [
+    SpokeFragment,
+    BigDecimalChangeSnapshotFragment,
+    PercentNumberChangeSnapshotFragment,
+    ChainFragment,
+  ],
+);
+export type UpdatedSpokeLiquidationConfigActivity = FragmentOf<
+  typeof UpdatedSpokeLiquidationConfigActivityFragment
+>;
+
 export const TokenSwapActivityFragment = graphql(
   `fragment TokenSwapActivity on TokenSwapActivity {
     __typename
@@ -1020,6 +1141,15 @@ export const ActivityItemFragment = graphql(
     ... on LeverageActivity {
       ...LeverageActivity
     }
+    ... on UpdatedReserveDynamicConfigActivity {
+      ...UpdatedReserveDynamicConfigActivity
+    }
+    ... on UpdatedReservePriceSourceActivity {
+      ...UpdatedReservePriceSourceActivity
+    }
+    ... on UpdatedSpokeLiquidationConfigActivity {
+      ...UpdatedSpokeLiquidationConfigActivity
+    }
   }`,
   [
     BorrowActivityFragment,
@@ -1036,6 +1166,9 @@ export const ActivityItemFragment = graphql(
     RepayWithSupplyActivityFragment,
     WithdrawSwapActivityFragment,
     LeverageActivityFragment,
+    UpdatedReserveDynamicConfigActivityFragment,
+    UpdatedReservePriceSourceActivityFragment,
+    UpdatedSpokeLiquidationConfigActivityFragment,
   ],
 );
 export type ActivityItem = ExtendWithOpaqueType<

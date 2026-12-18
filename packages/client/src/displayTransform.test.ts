@@ -15,6 +15,7 @@ const makeToken = (
   info: {
     __typename: 'TokenInfo',
     id: 'wrapped-token-info-id',
+    tokenId: 'wrapped-token-info-id',
     name: 'Wrapped Ether',
     symbol: 'WETH',
     canonicalSymbol: 'WETH',
@@ -29,6 +30,7 @@ const makeToken = (
       nativeToken: {
         __typename: 'TokenInfo',
         id: 'native-token-info-id',
+        tokenId: 'native-token-info-id',
         name: 'Ether',
         symbol: 'ETH',
         canonicalSymbol: 'ETH',
@@ -39,6 +41,7 @@ const makeToken = (
     nativeInfo: {
       __typename: 'TokenInfo',
       id: 'native-token-info-id',
+      tokenId: 'native-token-info-id',
       name: 'Ether',
       symbol: 'ETH',
       canonicalSymbol: 'ETH',
@@ -53,6 +56,7 @@ const makeToken = (
 const NATIVE_INFO = {
   __typename: 'TokenInfo',
   id: 'native-token-info-id',
+  tokenId: 'native-token-info-id',
   name: 'Ether',
   symbol: 'ETH',
   canonicalSymbol: 'ETH',
@@ -151,6 +155,7 @@ describe('transformErc20Token', () => {
         info: {
           __typename: 'TokenInfo',
           id: 'arc-usdc-info-id',
+          tokenId: 'arc-usdc-info-id',
           name: 'USDC',
           symbol: 'USDC',
           canonicalSymbol: 'USDC',
