@@ -63,6 +63,7 @@ export const TokenInfoFragment = graphql(
   `fragment TokenInfo on TokenInfo {
     __typename
     id
+    tokenId
     name
     symbol
     canonicalSymbol
@@ -445,4 +446,16 @@ export const AmountTooSmallErrorFragment = graphql(
 );
 export type AmountTooSmallError = FragmentOf<
   typeof AmountTooSmallErrorFragment
+>;
+
+export const HealthFactorTooLowErrorFragment = graphql(
+  `fragment HealthFactorTooLowError on HealthFactorTooLowError {
+    __typename
+    reason
+    healthFactor
+    maxSafeMultiplier
+  }`,
+);
+export type HealthFactorTooLowError = FragmentOf<
+  typeof HealthFactorTooLowErrorFragment
 >;

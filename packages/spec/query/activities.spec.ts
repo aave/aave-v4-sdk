@@ -44,6 +44,11 @@ const typenameToActivityType: Record<
   [ActivityType.RepayWithSupply]: 'RepayWithSupplyActivity',
   [ActivityType.WithdrawSwap]: 'WithdrawSwapActivity',
   [ActivityType.Leverage]: 'LeverageActivity',
+  [ActivityType.UpdatedReserveDynamicConfig]:
+    'UpdatedReserveDynamicConfigActivity',
+  [ActivityType.UpdatedReservePriceSource]: 'UpdatedReservePriceSourceActivity',
+  [ActivityType.UpdatedSpokeLiquidationConfig]:
+    'UpdatedSpokeLiquidationConfigActivity',
 };
 
 // Liquidated activities are not easily reproducible, so we skip them
@@ -57,6 +62,10 @@ const skipActivityTypes = [
   ActivityType.BorrowSwap,
   ActivityType.RepayWithSupply,
   ActivityType.WithdrawSwap,
+  // Reserve and spoke config changes have no user, so user-scoped queries never return them
+  ActivityType.UpdatedReserveDynamicConfig,
+  ActivityType.UpdatedReservePriceSource,
+  ActivityType.UpdatedSpokeLiquidationConfig,
 ];
 
 const swapActivityTypes = [

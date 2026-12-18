@@ -356,6 +356,7 @@ export function useSpokeSummaryHistory({
     document: SpokeSummaryHistoryQuery,
     variables: {
       request,
+      currency: request.currency ?? DEFAULT_QUERY_OPTIONS.currency,
     },
     suspense,
     pause,

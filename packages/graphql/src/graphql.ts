@@ -25,6 +25,8 @@ import type {
   CollateralMetric,
   Currency,
   ExternalCuratorDetailKind,
+  IconFormat,
+  IconSize,
   OperationType,
   OrderClass,
   OrderDirection,
@@ -44,6 +46,7 @@ import type {
   SwapStatusFilter,
   TimeWindow,
   TokenCategory,
+  TokenCategoryGroup,
   TokenSwapKind,
   UserPositionConditionsUpdate,
   WithdrawSwapKind,
@@ -63,6 +66,7 @@ import type {
   SpokeId,
   SwapId,
   SwapQuoteId,
+  TokenId,
   TokenInfoId,
   UserBalanceId,
   UserBorrowItemId,
@@ -98,6 +102,8 @@ export const graphql = initGraphQLTada<{
     HealthFactor: BigDecimal;
     HubAssetId: HubAssetId;
     HubId: HubId;
+    IconFormat: IconFormat;
+    IconSize: IconSize;
     ID: ID;
     Int: number;
     JSON: JsonObject;
@@ -130,6 +136,8 @@ export const graphql = initGraphQLTada<{
     SwapStatusFilter: SwapStatusFilter;
     TimeWindow: TimeWindow;
     TokenCategory: TokenCategory;
+    TokenCategoryGroup: TokenCategoryGroup;
+    TokenId: TokenId;
     TokenInfoId: TokenInfoId;
     TokenSwapKind: TokenSwapKind;
     TxHash: TxHash;

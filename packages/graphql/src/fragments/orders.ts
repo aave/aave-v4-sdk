@@ -4,6 +4,7 @@ import { type FragmentDocumentFor, graphql } from '../graphql';
 import {
   AmountTooSmallErrorFragment,
   DomainDataFragment,
+  HealthFactorTooLowErrorFragment,
   InsufficientBalanceErrorFragment,
   InsufficientLiquidityErrorFragment,
   type PaginatedResultInfo,
@@ -215,11 +216,15 @@ export const LeverageQuoteResultFragment = graphql(
     ... on AmountTooSmallError {
       ...AmountTooSmallError
     }
+    ... on HealthFactorTooLowError {
+      ...HealthFactorTooLowError
+    }
   }`,
   [
     LeverageApprovalsRequiredFragment,
     InsufficientLiquidityErrorFragment,
     AmountTooSmallErrorFragment,
+    HealthFactorTooLowErrorFragment,
   ],
 );
 export type LeverageQuoteResult = ExtendWithOpaqueType<

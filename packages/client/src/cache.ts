@@ -35,7 +35,10 @@ import {
   type TokenInfo,
   type TokenSwapActivity,
   type UpdatedDynamicConfigActivity,
+  type UpdatedReserveDynamicConfigActivity,
+  type UpdatedReservePriceSourceActivity,
   type UpdatedRiskPremiumActivity,
+  type UpdatedSpokeLiquidationConfigActivity,
   type UserMerklClaimableReward,
   type UserPosition,
   type UserPositionQuery,
@@ -197,6 +200,19 @@ export const exchange = cacheExchange({
     UpdatedRiskPremiumActivity: {
       timestamp: transformToDate,
     },
+    UpdatedReserveDynamicConfigActivity: {
+      timestamp: transformToDate,
+    },
+    UpdatedReservePriceSourceActivity: {
+      timestamp: transformToDate,
+    },
+    UpdatedSpokeLiquidationConfigActivity: {
+      timestamp: transformToDate,
+    },
+    BigDecimalChangeSnapshot: {
+      before: transformToBigDecimal,
+      after: transformToBigDecimal,
+    },
     TokenSwapActivity: {
       timestamp: transformToDate,
     },
@@ -222,6 +238,13 @@ export const exchange = cacheExchange({
     LeverageApprovalsRequired: {
       minMultiplier: transformToBigDecimal,
       maxSafeMultiplier: transformToBigDecimal,
+    },
+    HealthFactorTooLowError: {
+      healthFactor: transformToBigDecimal,
+      maxSafeMultiplier: transformToBigDecimal,
+    },
+    ReserveHolder: {
+      lastActivityAt: transformToNullableDate,
     },
     UserMerklClaimableReward: {
       startDate: transformToDate,
@@ -449,11 +472,20 @@ export const exchange = cacheExchange({
     SupplyActivity: (data: SupplyActivity) => data.id,
     SupplyPointsReward: (data: SupplyPoints) => data.id,
     SupplySwapActivity: (data: SupplySwapActivity) => data.id,
-    TokenInfo: (data: TokenInfo) => data.id,
+    TokenInfo: (data: TokenInfo) => data.tokenId,
     TokenSwapActivity: (data: TokenSwapActivity) => data.id,
     UpdatedDynamicConfigActivity: (data: UpdatedDynamicConfigActivity) =>
       data.id,
+    UpdatedReserveDynamicConfigActivity: (
+      data: UpdatedReserveDynamicConfigActivity,
+    ) => data.id,
+    UpdatedReservePriceSourceActivity: (
+      data: UpdatedReservePriceSourceActivity,
+    ) => data.id,
     UpdatedRiskPremiumActivity: (data: UpdatedRiskPremiumActivity) => data.id,
+    UpdatedSpokeLiquidationConfigActivity: (
+      data: UpdatedSpokeLiquidationConfigActivity,
+    ) => data.id,
     UserPosition: (data: UserPosition) => data.id,
     UsingAsCollateralActivity: (data: UsingAsCollateralActivity) => data.id,
     WithdrawActivity: (data: WithdrawActivity) => data.id,
@@ -469,6 +501,7 @@ export const exchange = cacheExchange({
       `${data.claimChainId}:${data.id}`,
 
     // Value objects and result types
+    AddressChangeSnapshot: () => null,
     ApySample: () => null,
     AssetAmountWithChange: () => null,
     AssetBorrowSample: () => null,
@@ -476,6 +509,7 @@ export const exchange = cacheExchange({
     AssetSampleBreakdown: () => null,
     AssetSummary: () => null,
     AssetSupplySample: () => null,
+    BigDecimalChangeSnapshot: () => null,
     BorrowSwap: () => null,
     BorrowSwapQuoteResult: () => null,
     CollateralFactorVariation: () => null,
@@ -492,6 +526,7 @@ export const exchange = cacheExchange({
     ExternalCuratorDetail: () => null,
     ForkTopUpResponse: () => null,
     HealthFactorError: () => null,
+    HealthFactorTooLowError: () => null,
     HealthFactorVariation: () => null,
     HealthFactorWithChange: () => null,
     HubAssetInterestRateModelPoint: () => null,

@@ -59,6 +59,7 @@ function makeMockReward(id: string) {
         info: {
           __typename: 'TokenInfo',
           id: 'token-info-usdc',
+          tokenId: 'token-info-usdc',
           name: 'USD Coin',
           symbol: 'USDC',
           canonicalSymbol: 'USDC',
@@ -80,6 +81,7 @@ function makeMockReward(id: string) {
             nativeToken: {
               __typename: 'TokenInfo',
               id: 'token-info-eth',
+              tokenId: 'token-info-eth',
               name: 'Ether',
               symbol: 'ETH',
               canonicalSymbol: 'ETH',
@@ -90,6 +92,7 @@ function makeMockReward(id: string) {
             wrappedNativeToken: {
               __typename: 'TokenInfo',
               id: 'token-info-weth',
+              tokenId: 'token-info-weth',
               name: 'Wrapped Ether',
               symbol: 'WETH',
               canonicalSymbol: 'WETH',
@@ -107,6 +110,7 @@ function makeMockReward(id: string) {
           nativeWrappedInfo: {
             __typename: 'TokenInfo',
             id: 'token-info-weth',
+            tokenId: 'token-info-weth',
             name: 'Wrapped Ether',
             symbol: 'WETH',
             canonicalSymbol: 'WETH',
@@ -117,6 +121,7 @@ function makeMockReward(id: string) {
           nativeInfo: {
             __typename: 'TokenInfo',
             id: 'token-info-eth',
+            tokenId: 'token-info-eth',
             name: 'Ether',
             symbol: 'ETH',
             canonicalSymbol: 'ETH',

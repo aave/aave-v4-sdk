@@ -14,6 +14,7 @@ import {
   type PreviewAction,
   type ReserveInfo,
   type Spoke,
+  tokenId,
   tokenInfoId,
   UserPositionConditionsUpdate,
 } from '@aave/graphql';
@@ -47,6 +48,7 @@ describe(`Given the ${useNetworkFee.name} hook for Viem/Wagmi integrations`, () 
           nativeToken: {
             __typename: 'TokenInfo',
             id: tokenInfoId('1'),
+            tokenId: tokenId('1'),
             name: 'Ethereum',
             symbol: 'ETH',
             canonicalSymbol: 'ETH',
@@ -65,6 +67,7 @@ describe(`Given the ${useNetworkFee.name} hook for Viem/Wagmi integrations`, () 
         nativeWrappedInfo: {
           __typename: 'TokenInfo',
           id: tokenInfoId('2'),
+          tokenId: tokenId('2'),
           name: 'Wrapped Ether',
           symbol: 'WETH',
           canonicalSymbol: 'WETH',
@@ -75,6 +78,7 @@ describe(`Given the ${useNetworkFee.name} hook for Viem/Wagmi integrations`, () 
         nativeInfo: {
           __typename: 'TokenInfo',
           id: tokenInfoId('1'),
+          tokenId: tokenId('1'),
           name: 'Ethereum',
           symbol: 'ETH',
           canonicalSymbol: 'ETH',

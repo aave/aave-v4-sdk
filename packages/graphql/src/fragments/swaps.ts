@@ -309,8 +309,11 @@ export const RepayWithSupplyFragment = graphql(
     }
     kind
     orderClass
+    returned {
+      ...Erc20Amount
+    }
   }`,
-  [PositionAmountFragment],
+  [PositionAmountFragment, Erc20AmountFragment],
 );
 export type RepayWithSupply = FragmentOf<typeof RepayWithSupplyFragment>;
 
@@ -356,8 +359,11 @@ export const LeverageFragment = graphql(
       ...PositionAmount
     }
     multiplier
+    returned {
+      ...Erc20Amount
+    }
   }`,
-  [PositionAmountFragment],
+  [PositionAmountFragment, Erc20AmountFragment],
 );
 export type Leverage = FragmentOf<typeof LeverageFragment>;
 

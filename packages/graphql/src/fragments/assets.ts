@@ -12,7 +12,13 @@ export const HubAssetSummaryFragment = graphql(
       supplied {
         ...Erc20Amount
       }
+      supplyCap {
+        ...Erc20Amount
+      }
       borrowed {
+        ...Erc20Amount
+      }
+      borrowCap {
         ...Erc20Amount
       }
       availableLiquidity {

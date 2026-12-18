@@ -473,6 +473,22 @@ export function userSupplyItemId(value: string): UserSupplyItemId {
 }
 
 /**
+ * A token identifier, unique to one token on one chain.
+ */
+export type TokenId = Tagged<string, 'TokenId'>;
+
+/**
+ * @internal
+ */
+export function tokenId(value: string): TokenId {
+  invariant(
+    typeof value === 'string' && value.length > 0,
+    `Invalid TokenId: ${value}`,
+  );
+  return value as TokenId;
+}
+
+/**
  * A token info identifier.
  */
 export type TokenInfoId = Tagged<string, 'TokenInfoId'>;
