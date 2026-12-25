@@ -93,7 +93,7 @@ function extractChainId(action: PreviewAction): ChainId {
       .reduce((prev, current) => {
         invariant(
           prev.chainId === current.chainId && prev.spoke === current.spoke,
-          'All reserves MUST on the same spoke',
+          'All reserves MUST be on the same spoke',
         );
         return prev;
       }).chainId;
